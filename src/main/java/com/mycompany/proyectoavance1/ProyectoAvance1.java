@@ -14,8 +14,16 @@ public class ProyectoAvance1 {
                 JOptionPane.showMessageDialog(null, mensaje);
                 return;
             }
-            Inscripcion.cargarEn(datos);
-            Partida.cargarEn(datos);
+            String mensajeInscripciones = Inscripcion.cargarEn(datos);
+            if (!mensajeInscripciones.equals("Inscripciones cargadas con éxito.")) {
+                JOptionPane.showMessageDialog(null, mensajeInscripciones);
+                return;
+            }
+            String mensajePartidas = Partida.cargarEn(datos);
+            if (!mensajePartidas.equals("Partidas cargadas con éxito.")) {
+                JOptionPane.showMessageDialog(null, mensajePartidas);
+                return;
+            }
         } catch (Exception ex) {
             System.out.println(ex.getMessage());
             JOptionPane.showMessageDialog(null,
@@ -23,6 +31,8 @@ public class ProyectoAvance1 {
             return;
         }
 
-        java.awt.EventQueue.invokeLater(() -> {new Login(datos).setVisible(true);});
+        java.awt.EventQueue.invokeLater(() -> {
+            new Login(datos).setVisible(true);
+        });
     }
 }

@@ -32,17 +32,6 @@ public class GestionTorneos extends javax.swing.JFrame {
         btnAgregar.setEnabled(puedeGestionar);
         btnEditar.setEnabled(puedeGestionar);
         btnEliminar.setEnabled(puedeGestionar);
-
-        // Al seleccionar una fila de la tabla, sus datos pasan al formulario para poder editarlos.
-        tblTorneos.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
-        tblTorneos.getSelectionModel().addListSelectionListener(new javax.swing.event.ListSelectionListener() {
-            @Override
-            public void valueChanged(javax.swing.event.ListSelectionEvent e) {
-                if (!e.getValueIsAdjusting()) {
-                    cargarSeleccionado();
-                }
-            }
-        });
     }
 
 // Reconstruye la tabla a partir de los torneos registrados.
@@ -221,85 +210,44 @@ public class GestionTorneos extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jPanel1 = new javax.swing.JPanel();
         lblTitulo = new javax.swing.JLabel();
+        btnRegresar = new javax.swing.JButton();
+        btnLimpiar = new javax.swing.JButton();
         lblCodigo = new javax.swing.JLabel();
         txtCodigo = new javax.swing.JTextField();
-        lblNombre = new javax.swing.JLabel();
-        txtNombre = new javax.swing.JTextField();
-        lblVideojuego = new javax.swing.JLabel();
         cmbVideojuego = new javax.swing.JComboBox<>();
-        lblCupo = new javax.swing.JLabel();
-        txtCupo = new javax.swing.JTextField();
-        lblEstado = new javax.swing.JLabel();
-        cmbEstado = new javax.swing.JComboBox<>();
-        btnAgregar = new javax.swing.JButton();
         btnEditar = new javax.swing.JButton();
+        lblVideojuego = new javax.swing.JLabel();
+        cmbEstado = new javax.swing.JComboBox<>();
+        txtNombre = new javax.swing.JTextField();
+        lblCupo = new javax.swing.JLabel();
         btnEliminar = new javax.swing.JButton();
-        btnLimpiar = new javax.swing.JButton();
-        btnRegresar = new javax.swing.JButton();
+        lblEstado = new javax.swing.JLabel();
+        txtCupo = new javax.swing.JTextField();
+        lblNombre = new javax.swing.JLabel();
+        btnAgregar = new javax.swing.JButton();
         scrTorneos = new javax.swing.JScrollPane();
         tblTorneos = new javax.swing.JTable();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
         setTitle("Gestión de torneos");
-        getContentPane().setBackground(new java.awt.Color(245, 238, 224));
+        setBackground(new java.awt.Color(245, 238, 224));
         addWindowListener(new java.awt.event.WindowAdapter() {
             public void windowClosing(java.awt.event.WindowEvent evt) {
                 CerrarVentana(evt);
             }
         });
 
-        lblTitulo.setFont(new java.awt.Font("Dialog", 1, 18)); // NOI18N
+        jPanel1.setBackground(new java.awt.Color(245, 238, 224));
+        jPanel1.setBorder(javax.swing.BorderFactory.createMatteBorder(1, 1, 1, 1, new java.awt.Color(122, 72, 38)));
+
+        lblTitulo.setFont(new java.awt.Font("Verdana", 1, 18)); // NOI18N
         lblTitulo.setForeground(new java.awt.Color(122, 72, 38));
         lblTitulo.setText("Gestión de torneos");
 
-        lblCodigo.setForeground(new java.awt.Color(74, 51, 34));
-        lblCodigo.setText("Código:");
-
-        lblNombre.setForeground(new java.awt.Color(74, 51, 34));
-        lblNombre.setText("Nombre:");
-
-        lblVideojuego.setForeground(new java.awt.Color(74, 51, 34));
-        lblVideojuego.setText("Videojuego:");
-
-        lblCupo.setForeground(new java.awt.Color(74, 51, 34));
-        lblCupo.setText("Cupo máximo:");
-
-        lblEstado.setForeground(new java.awt.Color(74, 51, 34));
-        lblEstado.setText("Estado:");
-
-        btnAgregar.setForeground(new java.awt.Color(74, 51, 34));
-        btnAgregar.setText("Agregar");
-        btnAgregar.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnAgregarActionPerformed(evt);
-            }
-        });
-
-        btnEditar.setForeground(new java.awt.Color(74, 51, 34));
-        btnEditar.setText("Editar");
-        btnEditar.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnEditarActionPerformed(evt);
-            }
-        });
-
-        btnEliminar.setForeground(new java.awt.Color(166, 60, 40));
-        btnEliminar.setText("Eliminar");
-        btnEliminar.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnEliminarActionPerformed(evt);
-            }
-        });
-
-        btnLimpiar.setForeground(new java.awt.Color(74, 51, 34));
-        btnLimpiar.setText("Limpiar");
-        btnLimpiar.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnLimpiarActionPerformed(evt);
-            }
-        });
-
+        btnRegresar.setBackground(new java.awt.Color(255, 195, 139));
+        btnRegresar.setFont(new java.awt.Font("Verdana", 0, 13)); // NOI18N
         btnRegresar.setForeground(new java.awt.Color(74, 51, 34));
         btnRegresar.setText("Regresar");
         btnRegresar.addActionListener(new java.awt.event.ActionListener() {
@@ -308,9 +256,89 @@ public class GestionTorneos extends javax.swing.JFrame {
             }
         });
 
+        btnLimpiar.setBackground(new java.awt.Color(255, 195, 139));
+        btnLimpiar.setFont(new java.awt.Font("Verdana", 0, 13)); // NOI18N
+        btnLimpiar.setForeground(new java.awt.Color(74, 51, 34));
+        btnLimpiar.setText("Limpiar");
+        btnLimpiar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnLimpiarActionPerformed(evt);
+            }
+        });
+
+        lblCodigo.setFont(new java.awt.Font("Verdana", 0, 13)); // NOI18N
+        lblCodigo.setForeground(new java.awt.Color(74, 51, 34));
+        lblCodigo.setText("Código:");
+
+        txtCodigo.setBackground(new java.awt.Color(255, 157, 101));
+        txtCodigo.setFont(new java.awt.Font("Verdana", 0, 13)); // NOI18N
+        txtCodigo.setForeground(new java.awt.Color(122, 72, 38));
+
+        cmbVideojuego.setBackground(new java.awt.Color(255, 157, 101));
+        cmbVideojuego.setFont(new java.awt.Font("Verdana", 0, 13)); // NOI18N
+        cmbVideojuego.setForeground(new java.awt.Color(122, 72, 38));
+
+        btnEditar.setBackground(new java.awt.Color(255, 195, 139));
+        btnEditar.setFont(new java.awt.Font("Verdana", 0, 13)); // NOI18N
+        btnEditar.setForeground(new java.awt.Color(74, 51, 34));
+        btnEditar.setText("Editar");
+        btnEditar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnEditarActionPerformed(evt);
+            }
+        });
+
+        lblVideojuego.setFont(new java.awt.Font("Verdana", 0, 13)); // NOI18N
+        lblVideojuego.setForeground(new java.awt.Color(74, 51, 34));
+        lblVideojuego.setText("Videojuego:");
+
+        cmbEstado.setBackground(new java.awt.Color(255, 157, 101));
+        cmbEstado.setFont(new java.awt.Font("Verdana", 0, 13)); // NOI18N
+        cmbEstado.setForeground(new java.awt.Color(122, 72, 38));
+
+        txtNombre.setBackground(new java.awt.Color(255, 157, 101));
+        txtNombre.setFont(new java.awt.Font("Verdana", 0, 13)); // NOI18N
+        txtNombre.setForeground(new java.awt.Color(122, 72, 38));
+
+        lblCupo.setFont(new java.awt.Font("Verdana", 0, 13)); // NOI18N
+        lblCupo.setForeground(new java.awt.Color(74, 51, 34));
+        lblCupo.setText("Cupo máximo:");
+
+        btnEliminar.setBackground(new java.awt.Color(255, 195, 139));
+        btnEliminar.setFont(new java.awt.Font("Verdana", 0, 13)); // NOI18N
+        btnEliminar.setForeground(new java.awt.Color(166, 60, 40));
+        btnEliminar.setText("Eliminar");
+        btnEliminar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnEliminarActionPerformed(evt);
+            }
+        });
+
+        lblEstado.setFont(new java.awt.Font("Verdana", 0, 13)); // NOI18N
+        lblEstado.setForeground(new java.awt.Color(74, 51, 34));
+        lblEstado.setText("Estado:");
+
+        txtCupo.setBackground(new java.awt.Color(255, 157, 101));
+        txtCupo.setFont(new java.awt.Font("Verdana", 0, 13)); // NOI18N
+        txtCupo.setForeground(new java.awt.Color(122, 72, 38));
+
+        lblNombre.setFont(new java.awt.Font("Verdana", 0, 13)); // NOI18N
+        lblNombre.setForeground(new java.awt.Color(74, 51, 34));
+        lblNombre.setText("Nombre:");
+
+        btnAgregar.setBackground(new java.awt.Color(255, 195, 139));
+        btnAgregar.setFont(new java.awt.Font("Verdana", 0, 13)); // NOI18N
+        btnAgregar.setForeground(new java.awt.Color(74, 51, 34));
+        btnAgregar.setText("Agregar");
+        btnAgregar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAgregarActionPerformed(evt);
+            }
+        });
+
         tblTorneos.setBackground(new java.awt.Color(255, 251, 242));
+        tblTorneos.setFont(new java.awt.Font("Verdana", 0, 13)); // NOI18N
         tblTorneos.setForeground(new java.awt.Color(74, 51, 34));
-        tblTorneos.setSelectionBackground(new java.awt.Color(222, 184, 135));
         tblTorneos.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
 
@@ -327,81 +355,107 @@ public class GestionTorneos extends javax.swing.JFrame {
                 return canEdit [columnIndex];
             }
         });
+        tblTorneos.setSelectionBackground(new java.awt.Color(222, 184, 135));
+        tblTorneos.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblTorneos.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mousePressed(java.awt.event.MouseEvent evt) {
+                tblTorneosMousePressed(evt);
+            }
+        });
         scrTorneos.setViewportView(tblTorneos);
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(btnAgregar)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnEditar)
+                .addGap(11, 11, 11)
+                .addComponent(btnEliminar)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnLimpiar)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 220, Short.MAX_VALUE)
+                .addComponent(btnRegresar)
+                .addContainerGap())
+            .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(jPanel1Layout.createSequentialGroup()
+                    .addContainerGap()
+                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(scrTorneos, javax.swing.GroupLayout.DEFAULT_SIZE, 651, Short.MAX_VALUE)
+                        .addGroup(jPanel1Layout.createSequentialGroup()
+                            .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addComponent(lblTitulo)
+                                .addGroup(jPanel1Layout.createSequentialGroup()
+                                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                        .addComponent(lblCodigo)
+                                        .addComponent(lblNombre)
+                                        .addComponent(lblVideojuego)
+                                        .addComponent(lblCupo)
+                                        .addComponent(lblEstado))
+                                    .addGap(12, 12, 12)
+                                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                        .addComponent(txtCodigo, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(txtNombre, javax.swing.GroupLayout.PREFERRED_SIZE, 320, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(cmbVideojuego, javax.swing.GroupLayout.PREFERRED_SIZE, 320, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(txtCupo, javax.swing.GroupLayout.PREFERRED_SIZE, 80, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(cmbEstado, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                            .addGap(0, 0, Short.MAX_VALUE)))
+                    .addContainerGap()))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(202, 202, 202)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnEditar)
+                    .addComponent(btnAgregar)
+                    .addComponent(btnEliminar)
+                    .addComponent(btnLimpiar)
+                    .addComponent(btnRegresar))
+                .addContainerGap(311, Short.MAX_VALUE))
+            .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(jPanel1Layout.createSequentialGroup()
+                    .addContainerGap()
+                    .addComponent(lblTitulo)
+                    .addGap(12, 12, 12)
+                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(lblCodigo)
+                        .addComponent(txtCodigo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(6, 6, 6)
+                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(lblNombre)
+                        .addComponent(txtNombre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(6, 6, 6)
+                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(lblVideojuego)
+                        .addComponent(cmbVideojuego, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(6, 6, 6)
+                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(lblCupo)
+                        .addComponent(txtCupo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(6, 6, 6)
+                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(lblEstado)
+                        .addComponent(cmbEstado, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 68, Short.MAX_VALUE)
+                    .addComponent(scrTorneos, javax.swing.GroupLayout.PREFERRED_SIZE, 283, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addContainerGap()))
+        );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(scrTorneos, javax.swing.GroupLayout.DEFAULT_SIZE, 600, Short.MAX_VALUE)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(btnAgregar)
-                        .addGap(6, 6, 6)
-                        .addComponent(btnEditar)
-                        .addGap(6, 6, 6)
-                        .addComponent(btnEliminar)
-                        .addGap(6, 6, 6)
-                        .addComponent(btnLimpiar)
-                        .addGap(0, 0, Short.MAX_VALUE)
-                        .addComponent(btnRegresar))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(lblTitulo)
-                            .addGroup(layout.createSequentialGroup()
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(lblCodigo)
-                                    .addComponent(lblNombre)
-                                    .addComponent(lblVideojuego)
-                                    .addComponent(lblCupo)
-                                    .addComponent(lblEstado))
-                                .addGap(12, 12, 12)
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(txtCodigo, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(txtNombre, javax.swing.GroupLayout.PREFERRED_SIZE, 320, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(cmbVideojuego, javax.swing.GroupLayout.PREFERRED_SIZE, 320, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(txtCupo, javax.swing.GroupLayout.PREFERRED_SIZE, 80, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(cmbEstado, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                        .addGap(0, 0, Short.MAX_VALUE)))
-                .addContainerGap())
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(lblTitulo)
-                .addGap(12, 12, 12)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblCodigo)
-                    .addComponent(txtCodigo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(6, 6, 6)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblNombre)
-                    .addComponent(txtNombre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(6, 6, 6)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblVideojuego)
-                    .addComponent(cmbVideojuego, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(6, 6, 6)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblCupo)
-                    .addComponent(txtCupo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(6, 6, 6)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblEstado)
-                    .addComponent(cmbEstado, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(12, 12, 12)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnAgregar)
-                    .addComponent(btnEditar)
-                    .addComponent(btnEliminar)
-                    .addComponent(btnLimpiar)
-                    .addComponent(btnRegresar))
-                .addGap(12, 12, 12)
-                .addComponent(scrTorneos, javax.swing.GroupLayout.DEFAULT_SIZE, 220, Short.MAX_VALUE)
-                .addContainerGap())
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
 
         pack();
@@ -427,7 +481,7 @@ public class GestionTorneos extends javax.swing.JFrame {
                 Integer.parseInt(txtCupo.getText().trim()),
                 (EstadoTorneo) cmbEstado.getSelectedItem());
         String mensajeBD = torneo.agregar();
-        if (mensajeBD.startsWith("No se")) {
+        if (!mensajeBD.equals("Torneo agregado con exito.")) {
             JOptionPane.showMessageDialog(this, mensajeBD);
             return;
         }
@@ -465,7 +519,7 @@ public class GestionTorneos extends javax.swing.JFrame {
         torneo.setCupoMaximo(cupo);
         torneo.setEstado(estado);
         String mensajeBD = torneo.editar();
-        if (mensajeBD.startsWith("No se")) {
+        if (!mensajeBD.equals("Torneo modificado con exito.")) {
             // Fallo la base: se devuelven los datos anteriores para no dejar memoria y BD distintas.
             torneo.setNombre(nombreAnt);
             torneo.setVideojuego(videojuegoAnt);
@@ -502,7 +556,7 @@ public class GestionTorneos extends javax.swing.JFrame {
             return;
         }
         String mensajeBD = torneo.eliminar();
-        if (mensajeBD.startsWith("No se")) {
+        if (!mensajeBD.equals("Torneo eliminado con exito.")) {
             JOptionPane.showMessageDialog(this, mensajeBD);
             return;
         }
@@ -517,26 +571,16 @@ public class GestionTorneos extends javax.swing.JFrame {
     private void btnRegresarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegresarActionPerformed
         volverPrincipal();
     }//GEN-LAST:event_btnRegresarActionPerformed
-
     private void CerrarVentana(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_CerrarVentana
     volverPrincipal();
     }//GEN-LAST:event_CerrarVentana
 
-    public static void main(String args[]) {
-        DatosSistema datos = new DatosSistema();
-        datos.getVideojuegos().add(new Videojuego("V001", "EA Sports FC 25", "Deportes", "PlayStation 5"));
-        datos.getVideojuegos().add(new Videojuego("V002", "Street Fighter 6", "Pelea", "PC"));
-        // Usuario exclusivo para ejecutar este formulario como prueba.
-        Usuario usuarioPrueba = new Usuario(
-                "UT01",
-                "Organizador de prueba",
-                "organizador",
-                "clavePrueba",
-                Rol.Organizador
-        );
+    private void tblTorneosMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblTorneosMousePressed
+        cargarSeleccionado();
+    }//GEN-LAST:event_tblTorneosMousePressed
 
-        java.awt.EventQueue.invokeLater(() -> new GestionTorneos(datos, null, usuarioPrueba).setVisible(true)
-        );
+    public static void main(String args[]) {
+        ProyectoAvance1.main(args);
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -547,6 +591,7 @@ public class GestionTorneos extends javax.swing.JFrame {
     private javax.swing.JButton btnRegresar;
     private javax.swing.JComboBox<EstadoTorneo> cmbEstado;
     private javax.swing.JComboBox<Videojuego> cmbVideojuego;
+    private javax.swing.JPanel jPanel1;
     private javax.swing.JLabel lblCodigo;
     private javax.swing.JLabel lblCupo;
     private javax.swing.JLabel lblEstado;

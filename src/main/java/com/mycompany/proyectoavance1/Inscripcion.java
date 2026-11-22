@@ -19,8 +19,7 @@ public class Inscripcion {
     
     public String agregar(){
         if (!ConexionSQL.USAR_BD) {
-            
-            return "Inscripcion registrada correctamente";
+            return "Inscripción registrada con éxito.";
         }
         
         ConexionSQL conexionSQL = new ConexionSQL();

@@ -151,8 +151,7 @@ public class Videojuego {
             conexion.desconectarSQL();
         }
     }
-
-    
+ 
     public static int torneosAsociados(String codigo) {
         if (!ConexionSQL.USAR_BD) {
             return 0;
@@ -178,28 +177,7 @@ public class Videojuego {
         } finally {
             conexionSQL.desconectarSQL();
         }
-    }
-
-    
-    @Override
-    public boolean equals(Object objeto) {
-        if (this == objeto) {
-            return true;
-        }
-        if (!(objeto instanceof Videojuego)) {
-            return false;
-        }
-        Videojuego otro = (Videojuego) objeto;
-        if (codigo == null || otro.codigo == null) {
-            return false;
-        }
-        return codigo.equalsIgnoreCase(otro.codigo);
-    }
-
-    @Override
-    public int hashCode() {
-        return codigo == null ? 0 : codigo.toLowerCase().hashCode();
-    }
+    }  
 
     public String getCodigo() {
         return codigo;

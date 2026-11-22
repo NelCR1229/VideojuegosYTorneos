@@ -11,15 +11,7 @@ public class GestionCompetencia extends javax.swing.JFrame {
     private DefaultTableModel modeloTabla;
     private Principal principal;
     private Usuario usuario;
-    
-    private javax.swing.JComboBox<Usuario> cbUsuarioInscribir;
-    private javax.swing.JButton btnInscribir;
-    private javax.swing.JComboBox<Partida> cbPartidaGanador;
-    private javax.swing.JComboBox<Usuario> cbGanador;
-    private javax.swing.JButton btnGuardarGanador;
-    private javax.swing.JLabel lblInscribir;
-    private javax.swing.JLabel lblPartidaGan;
-    private javax.swing.JLabel lblGanador;
+
     private ArrayList<Partida> partidasMostradas = new ArrayList<>();
 
     //Consstructor 
@@ -30,19 +22,20 @@ public class GestionCompetencia extends javax.swing.JFrame {
         this.usuario = usuario;
 
         setLocationRelativeTo(null);
-        inicializarControlesExtra();
         cargarListasDesplegables();
         actualizarJugadoresPorTorneo();
         actualizarTabla();
         aplicarPermisos();
     }
-    
+
     private void accionInscribir() {
         Torneo torneoSel = (Torneo) cbTorneo.getSelectedItem();
-        Usuario usuarioSel = (usuario.getRol() == Rol.Participante)
-                ? usuario
-                : (Usuario) cbUsuarioInscribir.getSelectedItem();
-
+        Usuario usuarioSel;
+        if (usuario.getRol() == Rol.Participante) {
+            usuarioSel = usuario;
+        } else {
+            usuarioSel = (Usuario) cbUsuarioInscribir.getSelectedItem();
+        }
         JOptionPane.showMessageDialog(this, registrarInscripcion(torneoSel, usuarioSel));
     }
 
@@ -104,125 +97,105 @@ public class GestionCompetencia extends javax.swing.JFrame {
         actualizarTabla();
         JOptionPane.showMessageDialog(this, "Ganador guardado: " + ganadorSel.getNombre());
     }
-    
-    private void inicializarControlesExtra() {
-        lblInscribir = new javax.swing.JLabel("Inscribir:");
-        cbUsuarioInscribir = new javax.swing.JComboBox<>();
-        btnInscribir = new javax.swing.JButton("Inscribir");
 
-        lblPartidaGan = new javax.swing.JLabel("Partida:");
-        cbPartidaGanador = new javax.swing.JComboBox<>();
-        lblGanador = new javax.swing.JLabel("Ganador:");
-        cbGanador = new javax.swing.JComboBox<>();
-        btnGuardarGanador = new javax.swing.JButton("Guardar Ganador");
-
-        // Posicionamiento rápido dentro del panel principal para no alterar initComponents()
-        lblInscribir.setBounds(20, 260, 90, 25);
-        cbUsuarioInscribir.setBounds(115, 260, 210, 25);
-        btnInscribir.setBounds(335, 260, 110, 25);
-
-        lblPartidaGan.setBounds(20, 295, 90, 25);
-        cbPartidaGanador.setBounds(115, 295, 210, 25);
-        lblGanador.setBounds(20, 330, 90, 25);
-        cbGanador.setBounds(115, 330, 210, 25);
-        btnGuardarGanador.setBounds(335, 312, 145, 30);
-
-        getContentPane().add(lblInscribir);
-        getContentPane().add(cbUsuarioInscribir);
-        getContentPane().add(btnInscribir);
-        getContentPane().add(lblPartidaGan);
-        getContentPane().add(cbPartidaGanador);
-        getContentPane().add(lblGanador);
-        getContentPane().add(cbGanador);
-        getContentPane().add(btnGuardarGanador);
-
-        btnInscribir.addActionListener(evt -> accionInscribir());
-        btnGuardarGanador.addActionListener(evt -> accionGuardarGanador());
-        cbPartidaGanador.addItemListener(evt -> {
-            if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
-                actualizarComboGanador();
-            }
-        });
-    }
-    
     private void cargarListasDesplegables() {
         Torneo[] listaTorneos = new Torneo[datos.getTorneos().size()];
         for (int i = 0; i < datos.getTorneos().size(); i++) {
             listaTorneos[i] = datos.getTorneos().get(i);
         }
         cbTorneo.setModel(new DefaultComboBoxModel<>(listaTorneos));
-        Usuario[] listaUsuarios = new Usuario[datos.getUsuarios().size()];
-        for (int i = 0; i < datos.getUsuarios().size(); i++) {
-            listaUsuarios[i] = datos.getUsuarios().get(i);
+        int cantidad = 0;
+        for (Usuario participante : datos.getUsuarios()) {
+            if (participante.getRol() == Rol.Participante) {
+                cantidad++;
+            }
         }
-        cbJugador1.setModel(new DefaultComboBoxModel<>(listaUsuarios));
-        cbJugador2.setModel(new DefaultComboBoxModel<>(listaUsuarios));
+        Usuario[] listaParticipantes = new Usuario[cantidad];
+        int posicion = 0;
+        for (Usuario participante : datos.getUsuarios()) {
+            if (participante.getRol() == Rol.Participante) {
+                listaParticipantes[posicion] = participante;
+                posicion++;
+            }
+        }
+        cbUsuarioInscribir.setModel(new DefaultComboBoxModel<>(listaParticipantes));
     }
     
     private void actualizarJugadoresPorTorneo() {
-    Torneo torneoSeleccionado = (Torneo) cbTorneo.getSelectedItem();
-    if (torneoSeleccionado == null) return;
-    
-   
-    java.util.ArrayList<Usuario> usuariosInscritos = new java.util.ArrayList<>();
-    
-    if (datos.getInscripciones() != null) {
-        for (Inscripcion ins : datos.getInscripciones()) {
-            if (ins.getTorneo().getCodigo() == torneoSeleccionado.getCodigo()) {
-                usuariosInscritos.add(ins.getUsuario());
+        Torneo torneoSeleccionado = (Torneo) cbTorneo.getSelectedItem();
+        if (torneoSeleccionado == null) {
+            cbJugador1.setModel(new DefaultComboBoxModel<>(new Usuario[0]));
+            cbJugador2.setModel(new DefaultComboBoxModel<>(new Usuario[0]));
+            return;
+        }
+        ArrayList<Usuario> usuariosInscritos = new ArrayList<>();
+        for (Inscripcion inscripcion : datos.getInscripciones()) {
+            if (inscripcion.getTorneo().getCodigo()
+                    .equals(torneoSeleccionado.getCodigo())) {
+                usuariosInscritos.add(inscripcion.getUsuario());
             }
         }
+        Usuario[] listaInscritos = new Usuario[usuariosInscritos.size()];
+        for (int i = 0; i < usuariosInscritos.size(); i++) {
+            listaInscritos[i] = usuariosInscritos.get(i);
+        }
+        cbJugador1.setModel(new DefaultComboBoxModel<>(listaInscritos));
+        cbJugador2.setModel(new DefaultComboBoxModel<>(listaInscritos));
     }
-    
-    Usuario[] listaInscritos = usuariosInscritos.toArray(new Usuario[0]);
-    cbJugador1.setModel(new DefaultComboBoxModel<>(listaInscritos));
-    cbJugador2.setModel(new DefaultComboBoxModel<>(listaInscritos));
-    }
-    
+
     public String registrarInscripcion(Torneo torneoSeleccionado, Usuario usuarioSeleccionado) {
-    if (torneoSeleccionado == null || usuarioSeleccionado == null) {
-        return "Debe seleccionar un torneo y un usuario válidos.";
-    }
-    
-    
-    if (!torneoSeleccionado.getEstado().toString().equalsIgnoreCase("Abierto")) {
-        return "El torneo no está abierto para inscripciones.";
-    }
-    
-    
-    int inscritosActuales = 0;
-    if (datos.getInscripciones() != null) {
-        for (Inscripcion ins : datos.getInscripciones()) {
-            if (ins.getTorneo().getCodigo().equals(torneoSeleccionado.getCodigo())) {
-                inscritosActuales++;
-                
-                if (ins.getUsuario().getCodigo().equals(usuarioSeleccionado.getCodigo())) {
-                    return "El usuario ya se encuentra inscrito en este torneo.";
+        if (torneoSeleccionado == null || usuarioSeleccionado == null) {
+            return "Debe seleccionar un torneo y un usuario válidos.";
+        }
+
+        if (!torneoSeleccionado.getEstado().toString().equalsIgnoreCase("Abierto")) {
+            return "El torneo no está abierto para inscripciones.";
+        }
+
+        int inscritosActuales = 0;
+        if (datos.getInscripciones() != null) {
+            for (Inscripcion ins : datos.getInscripciones()) {
+                if (ins.getTorneo().getCodigo().equals(torneoSeleccionado.getCodigo())) {
+                    inscritosActuales++;
+
+                    if (ins.getUsuario().getCodigo().equals(usuarioSeleccionado.getCodigo())) {
+                        return "El usuario ya se encuentra inscrito en este torneo.";
+                    }
                 }
             }
         }
-    }
-    
-    
-    if (inscritosActuales >= torneoSeleccionado.getCupoMaximo()) {
-        return "Error: El torneo ha alcanzado su límite de cupo lleno. No se modificó el cupo.";
-    }
-    
-    
-    String codigoInscripcion = "INS-" + System.currentTimeMillis();
-    
-    
-    Inscripcion nuevaInscripcion = new Inscripcion(codigoInscripcion, usuarioSeleccionado, torneoSeleccionado);
-    if (datos.getInscripciones() == null) {
+
+        if (inscritosActuales >= torneoSeleccionado.getCupoMaximo()) {
+            return "Error: El torneo ha alcanzado su límite de cupo lleno. No se modificó el cupo.";
+        }
+        int numeroInscripcion = datos.getInscripciones().size() + 1;
+        String codigoInscripcion = "INS-" + numeroInscripcion;
+        boolean codigoRepetido = true;
+        while (codigoRepetido) {
+            codigoRepetido = false;
+            for (Inscripcion inscripcion : datos.getInscripciones()) {
+                if (inscripcion.getCodigo().equals(codigoInscripcion)) {
+                    codigoRepetido = true;
+                }
+            }
+            if (codigoRepetido) {
+                numeroInscripcion++;
+                codigoInscripcion = "INS-" + numeroInscripcion;
+            }
+        }
+        Inscripcion nuevaInscripcion = new Inscripcion(codigoInscripcion, usuarioSeleccionado, torneoSeleccionado);
+        String mensaje = nuevaInscripcion.agregar();
+        if (!mensaje.equals("Inscripción registrada con éxito.")) {
+            return mensaje;
+        }
+        // Agrega a memoria solamente después de guardar correctamente.
         datos.getInscripciones().add(nuevaInscripcion);
+        actualizarJugadoresPorTorneo();
+        return mensaje;
     }
-    datos.getInscripciones().add(nuevaInscripcion);
-    
-    return "Inscripción realizada con éxito.";
-}
-    
-    
+
     private void actualizarTabla() {
+        partidasMostradas = new ArrayList<>();
         modeloTabla = new DefaultTableModel();
         modeloTabla.addColumn("Codigo Partida");
         modeloTabla.addColumn("Torneo");
@@ -247,6 +220,7 @@ public class GestionCompetencia extends javax.swing.JFrame {
                     continue;
                 }
             }
+            partidasMostradas.add(partida);
             String nombreTorneo = "";
             String nombreJugador1 = "";
             String nombreJugador2 = "";
@@ -274,17 +248,33 @@ public class GestionCompetencia extends javax.swing.JFrame {
         tbRegistros.setModel(modeloTabla);
         // Solo visualizacion durante este avance.
         tbRegistros.setEnabled(false);
+        Partida[] listaPartidas = new Partida[partidasMostradas.size()];
+        for (int i = 0; i < partidasMostradas.size(); i++) {
+            listaPartidas[i] = partidasMostradas.get(i);
+        }
+        cbPartidaGanador.setModel(new DefaultComboBoxModel<>(listaPartidas));
+        actualizarComboGanador();
     }
+
     public void volverPrincipal() {
         principal.setVisible(true);
         dispose();
     }
+
     public void aplicarPermisos() {
         boolean puedeGestionar = usuario.getRol() == Rol.Administrador || usuario.getRol() == Rol.Organizador;
         btnRegistrar.setEnabled(puedeGestionar);
         txtCodigoPartida.setEnabled(puedeGestionar);
         cbJugador1.setEnabled(puedeGestionar);
         cbJugador2.setEnabled(puedeGestionar);
+        cbUsuarioInscribir.setEnabled(puedeGestionar);
+        if (usuario.getRol() == Rol.Participante) {
+            cbUsuarioInscribir.setSelectedItem(usuario);
+        }
+
+        cbPartidaGanador.setEnabled(puedeGestionar);
+        cbGanador.setEnabled(puedeGestionar);
+        btnGuardarGanador.setEnabled(puedeGestionar);
     }
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(GestionCompetencia.class.getName());
@@ -293,6 +283,7 @@ public class GestionCompetencia extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
         txtCodigoPartida = new javax.swing.JTextField();
@@ -306,6 +297,14 @@ public class GestionCompetencia extends javax.swing.JFrame {
         btnRegresar = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         tbRegistros = new javax.swing.JTable();
+        lblInscribir = new javax.swing.JLabel();
+        lblPartidaGan = new javax.swing.JLabel();
+        lblGanador = new javax.swing.JLabel();
+        cbUsuarioInscribir = new javax.swing.JComboBox<>();
+        cbPartidaGanador = new javax.swing.JComboBox<>();
+        cbGanador = new javax.swing.JComboBox<>();
+        btnInscribir = new javax.swing.JButton();
+        btnGuardarGanador = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
         addWindowListener(new java.awt.event.WindowAdapter() {
@@ -314,31 +313,53 @@ public class GestionCompetencia extends javax.swing.JFrame {
             }
         });
 
-        jLabel1.setFont(new java.awt.Font("Stencil", 0, 36)); // NOI18N
+        jPanel1.setBackground(new java.awt.Color(245, 238, 224));
+
+        jLabel1.setBackground(new java.awt.Color(122, 72, 38));
+        jLabel1.setFont(new java.awt.Font("Verdana", 1, 36)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(122, 72, 38));
         jLabel1.setText("Gestion de competencia");
 
         jLabel2.setFont(new java.awt.Font("Stencil", 0, 18)); // NOI18N
+        jLabel2.setForeground(new java.awt.Color(122, 72, 38));
         jLabel2.setText("Codigo de Partida:");
 
+        txtCodigoPartida.setBackground(new java.awt.Color(255, 157, 101));
+
         jLabel3.setFont(new java.awt.Font("Stencil", 0, 18)); // NOI18N
+        jLabel3.setForeground(new java.awt.Color(122, 72, 38));
         jLabel3.setText("Seleccionar Torneo:");
 
+        cbTorneo.setBackground(new java.awt.Color(255, 157, 101));
         cbTorneo.addItemListener(this::cbTorneoItemStateChanged);
 
         jLabel4.setFont(new java.awt.Font("Stencil", 0, 18)); // NOI18N
+        jLabel4.setForeground(new java.awt.Color(122, 72, 38));
         jLabel4.setText("Jugador 1:");
 
+        cbJugador1.setBackground(new java.awt.Color(255, 157, 101));
+
+        cbJugador2.setBackground(new java.awt.Color(255, 157, 101));
+
         jLabel5.setFont(new java.awt.Font("Stencil", 0, 18)); // NOI18N
+        jLabel5.setForeground(new java.awt.Color(122, 72, 38));
         jLabel5.setText("Jugador 2:");
 
+        btnRegistrar.setBackground(new java.awt.Color(255, 195, 139));
         btnRegistrar.setFont(new java.awt.Font("Stencil", 0, 18)); // NOI18N
+        btnRegistrar.setForeground(new java.awt.Color(122, 72, 38));
         btnRegistrar.setText("Registrar");
         btnRegistrar.addActionListener(this::btnRegistrarActionPerformed);
 
+        btnRegresar.setBackground(new java.awt.Color(255, 195, 139));
         btnRegresar.setFont(new java.awt.Font("Stencil", 0, 18)); // NOI18N
+        btnRegresar.setForeground(new java.awt.Color(122, 72, 38));
         btnRegresar.setText("Regresar");
         btnRegresar.addActionListener(this::btnRegresarActionPerformed);
 
+        tbRegistros.setBackground(new java.awt.Color(255, 195, 139));
+        tbRegistros.setFont(new java.awt.Font("Verdana", 0, 12)); // NOI18N
+        tbRegistros.setForeground(new java.awt.Color(122, 72, 38));
         tbRegistros.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
@@ -352,68 +373,167 @@ public class GestionCompetencia extends javax.swing.JFrame {
         ));
         jScrollPane1.setViewportView(tbRegistros);
 
+        lblInscribir.setFont(new java.awt.Font("Stencil", 0, 16)); // NOI18N
+        lblInscribir.setForeground(new java.awt.Color(122, 72, 38));
+        lblInscribir.setText("Inscripción");
+
+        lblPartidaGan.setFont(new java.awt.Font("Stencil", 0, 16)); // NOI18N
+        lblPartidaGan.setForeground(new java.awt.Color(122, 72, 38));
+        lblPartidaGan.setText("Partida");
+
+        lblGanador.setFont(new java.awt.Font("Stencil", 0, 16)); // NOI18N
+        lblGanador.setForeground(new java.awt.Color(122, 72, 38));
+        lblGanador.setText("Ganador");
+
+        cbUsuarioInscribir.setBackground(new java.awt.Color(255, 157, 101));
+        cbUsuarioInscribir.setFont(new java.awt.Font("Stencil", 0, 14)); // NOI18N
+        cbUsuarioInscribir.setForeground(new java.awt.Color(122, 72, 38));
+        cbUsuarioInscribir.setModel(new javax.swing.DefaultComboBoxModel<Usuario>());
+        cbUsuarioInscribir.setPreferredSize(new java.awt.Dimension(72, 24));
+
+        cbPartidaGanador.setBackground(new java.awt.Color(255, 157, 101));
+        cbPartidaGanador.setFont(new java.awt.Font("Stencil", 0, 14)); // NOI18N
+        cbPartidaGanador.setForeground(new java.awt.Color(122, 72, 38));
+        cbPartidaGanador.setModel(new javax.swing.DefaultComboBoxModel<Partida>());
+        cbPartidaGanador.setPreferredSize(new java.awt.Dimension(72, 24));
+        cbPartidaGanador.addItemListener(this::cbPartidaGanadorItemStateChanged);
+
+        cbGanador.setBackground(new java.awt.Color(255, 157, 101));
+        cbGanador.setFont(new java.awt.Font("Stencil", 0, 14)); // NOI18N
+        cbGanador.setForeground(new java.awt.Color(122, 72, 38));
+        cbGanador.setModel(new javax.swing.DefaultComboBoxModel<Usuario>());
+        cbGanador.setPreferredSize(new java.awt.Dimension(72, 24));
+
+        btnInscribir.setBackground(new java.awt.Color(255, 195, 139));
+        btnInscribir.setFont(new java.awt.Font("Stencil", 0, 16)); // NOI18N
+        btnInscribir.setForeground(new java.awt.Color(122, 72, 38));
+        btnInscribir.setText("Inscribir");
+        btnInscribir.addActionListener(this::btnInscribirActionPerformed);
+
+        btnGuardarGanador.setBackground(new java.awt.Color(255, 195, 139));
+        btnGuardarGanador.setFont(new java.awt.Font("Stencil", 0, 16)); // NOI18N
+        btnGuardarGanador.setForeground(new java.awt.Color(122, 72, 38));
+        btnGuardarGanador.setText("Guardar ganador");
+        btnGuardarGanador.addActionListener(this::btnGuardarGanadorActionPerformed);
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addContainerGap(60, Short.MAX_VALUE)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblInscribir)
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addGap(9, 9, 9)
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addComponent(lblGanador)
+                                    .addComponent(lblPartidaGan))))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(cbPartidaGanador, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(cbGanador, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(cbUsuarioInscribir, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(25, 25, 25)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(btnGuardarGanador)
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addGap(26, 26, 26)
+                                .addComponent(btnInscribir)))
+                        .addGap(55, 55, 55))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                        .addComponent(jLabel1)
+                        .addGap(93, 93, 93))))
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(jScrollPane1))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(127, 127, 127)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addComponent(jLabel2)
+                                .addGap(18, 18, 18)
+                                .addComponent(txtCodigoPartida, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                                    .addComponent(btnRegistrar, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(btnRegresar, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                        .addComponent(jLabel4)
+                                        .addComponent(jLabel3)
+                                        .addComponent(jLabel5))
+                                    .addGap(18, 18, 18)
+                                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                        .addComponent(cbTorneo, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(cbJugador1, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(cbJugador2, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)))))
+                        .addGap(0, 0, Short.MAX_VALUE)))
+                .addContainerGap())
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addContainerGap(22, Short.MAX_VALUE)
+                .addComponent(jLabel1)
+                .addGap(18, 18, 18)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel2)
+                    .addComponent(txtCodigoPartida, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel3)
+                    .addComponent(cbTorneo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel4)
+                    .addComponent(cbJugador1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel5)
+                    .addComponent(cbJugador2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnRegistrar, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnRegresar, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(27, 27, 27)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 251, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(27, 27, 27)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(lblInscribir)
+                            .addComponent(cbUsuarioInscribir, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(lblPartidaGan)
+                            .addComponent(cbPartidaGanador, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(lblGanador)
+                            .addComponent(cbGanador, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(1, 1, 1)
+                        .addComponent(btnInscribir)
+                        .addGap(36, 36, 36)
+                        .addComponent(btnGuardarGanador, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGap(24, 24, 24))
+        );
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(80, 80, 80)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                        .addComponent(jLabel1)
-                        .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
-                            .addComponent(jLabel2)
-                            .addGap(18, 18, 18)
-                            .addComponent(txtCodigoPartida, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(jLabel4)
-                            .addComponent(jLabel3)
-                            .addComponent(jLabel5)
-                            .addComponent(btnRegistrar, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(18, 18, 18)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(cbTorneo, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(cbJugador1, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(cbJugador2, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGroup(layout.createSequentialGroup()
-                                .addGap(11, 11, 11)
-                                .addComponent(btnRegresar, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                        .addGap(50, 50, 50)))
-                .addContainerGap(100, Short.MAX_VALUE))
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jScrollPane1)
-                .addContainerGap())
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(61, 61, 61)
-                .addComponent(jLabel1)
-                .addGap(39, 39, 39)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel2)
-                    .addComponent(txtCodigoPartida, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel3)
-                    .addComponent(cbTorneo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel4)
-                    .addComponent(cbJugador1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel5)
-                    .addComponent(cbJugador2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(65, 65, 65)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnRegistrar, javax.swing.GroupLayout.PREFERRED_SIZE, 60, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnRegresar, javax.swing.GroupLayout.PREFERRED_SIZE, 60, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();
@@ -437,7 +557,7 @@ public class GestionCompetencia extends javax.swing.JFrame {
         // Evita registrar dos partidas con el mismo codigo.
         for (Partida partida : datos.getPartidas()) {
             if (partida.getCodigo().equalsIgnoreCase(codigoPartida)) {
-                JOptionPane.showMessageDialog(this,"Ya existe una partida con ese codigo.");
+                JOptionPane.showMessageDialog(this, "Ya existe una partida con ese codigo.");
                 return;
             }
         }
@@ -445,11 +565,20 @@ public class GestionCompetencia extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Un jugador no puede enfrentarse a sí mismo.", "Validación", JOptionPane.WARNING_MESSAGE);
             return;
         }
+        if (!estaInscrito(torneoSel, j1Sel)|| !estaInscrito(torneoSel, j2Sel)) {
+            JOptionPane.showMessageDialog(this,"Los dos jugadores deben estar inscritos en el torneo.");
+            return;
+        }
         Partida nuevaPartida = new Partida(codigoPartida, torneoSel, j1Sel, j2Sel);
+        String mensaje = nuevaPartida.agregar();
+        if (!mensaje.equals("Partida registrada exitosamente.")) {
+            JOptionPane.showMessageDialog(this, mensaje);
+            return;
+        }
+        // Actualiza memoria solamente después de guardar correctamente.
         datos.getPartidas().add(nuevaPartida);
-
         actualizarTabla();
-        JOptionPane.showMessageDialog(this, "Partida registrada exitosamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(this, mensaje);
         txtCodigoPartida.setText("");
     }//GEN-LAST:event_btnRegistrarActionPerformed
     private void btnRegresarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegresarActionPerformed
@@ -458,13 +587,25 @@ public class GestionCompetencia extends javax.swing.JFrame {
     private void asd(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_asd
         volverPrincipal();
     }//GEN-LAST:event_asd
-
     private void cbTorneoItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_cbTorneoItemStateChanged
         if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
-        actualizarJugadoresPorTorneo();
+            actualizarJugadoresPorTorneo();
         }
     }//GEN-LAST:event_cbTorneoItemStateChanged
 
+    private void btnInscribirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInscribirActionPerformed
+        accionInscribir();
+    }//GEN-LAST:event_btnInscribirActionPerformed
+
+    private void btnGuardarGanadorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarGanadorActionPerformed
+        accionGuardarGanador();
+    }//GEN-LAST:event_btnGuardarGanadorActionPerformed
+
+    private void cbPartidaGanadorItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_cbPartidaGanadorItemStateChanged
+        if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
+            actualizarComboGanador();
+        }
+    }//GEN-LAST:event_cbPartidaGanadorItemStateChanged
     public static void main(String args[]) {
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
         /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
@@ -485,17 +626,26 @@ public class GestionCompetencia extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnGuardarGanador;
+    private javax.swing.JButton btnInscribir;
     private javax.swing.JButton btnRegistrar;
     private javax.swing.JButton btnRegresar;
+    private javax.swing.JComboBox<Usuario> cbGanador;
     private javax.swing.JComboBox<Usuario> cbJugador1;
     private javax.swing.JComboBox<Usuario> cbJugador2;
+    private javax.swing.JComboBox<Partida> cbPartidaGanador;
     private javax.swing.JComboBox<Torneo> cbTorneo;
+    private javax.swing.JComboBox<Usuario> cbUsuarioInscribir;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
+    private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel lblGanador;
+    private javax.swing.JLabel lblInscribir;
+    private javax.swing.JLabel lblPartidaGan;
     private javax.swing.JTable tbRegistros;
     private javax.swing.JTextField txtCodigoPartida;
     // End of variables declaration//GEN-END:variables

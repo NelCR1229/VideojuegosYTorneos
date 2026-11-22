@@ -1,7 +1,10 @@
+-- Segundo avance: instalacion en una base nueva.
+-- No elimina bases, tablas ni registros.
+-- IF NOT EXISTS no modifica la estructura de tablas que ya existen.
+-- Los INSERT de demostracion se ejecutan una sola vez en una base nueva.
 CREATE DATABASE IF NOT EXISTS VideojuegosTorneosDB;
 
 USE VideojuegosTorneosDB;
-
 -- USUARIOS
 CREATE TABLE IF NOT EXISTS usuarios (
     codigo VARCHAR(20) PRIMARY KEY,
@@ -35,10 +38,8 @@ CREATE TABLE IF NOT EXISTS inscripciones (
     codigo VARCHAR(20) PRIMARY KEY,
     codigo_usuario VARCHAR(20) NOT NULL,
     codigo_torneo VARCHAR(20) NOT NULL,
-
     FOREIGN KEY (codigo_usuario)
         REFERENCES usuarios(codigo),
-
     FOREIGN KEY (codigo_torneo)
         REFERENCES torneos(codigo)
 );
@@ -50,25 +51,15 @@ CREATE TABLE IF NOT EXISTS partidas (
     codigo_jugador1 VARCHAR(20) NOT NULL,
     codigo_jugador2 VARCHAR(20) NOT NULL,
     codigo_ganador VARCHAR(20),
-
     FOREIGN KEY (codigo_torneo)
         REFERENCES torneos(codigo),
-
     FOREIGN KEY (codigo_jugador1)
         REFERENCES usuarios(codigo),
-
     FOREIGN KEY (codigo_jugador2)
         REFERENCES usuarios(codigo),
-
     FOREIGN KEY (codigo_ganador)
         REFERENCES usuarios(codigo)
 );
-SELECT * FROM usuarios;
-SELECT * FROM videojuegos;
-SELECT * FROM torneos;
-SELECT * FROM inscripciones;
-SELECT * FROM partidas;
-
 
 -- CUENTAS DE DEMOSTRACION
 INSERT INTO usuarios (codigo, nombre, usuario, clave, rol)
@@ -84,14 +75,16 @@ INSERT INTO videojuegos (codigo, nombre, genero, plataforma)
 VALUES ('V001', 'Juego de prueba', 'Deportes', 'PC');
 
 -- TORNEO ABIERTO CON DOS CUPOS
-INSERT INTO torneos (
-    codigo, nombre, codigo_videojuego, cupo_maximo, estado
-)
+INSERT INTO torneos (codigo, nombre, codigo_videojuego, cupo_maximo, estado)
 VALUES ('T001', 'Torneo de prueba', 'V001', 2, 'Abierto');
 
 
-
-
+-- CONSULTAS DE COMPROBACION
+SELECT codigo, nombre, usuario, rol FROM usuarios;
+SELECT * FROM videojuegos;
+SELECT * FROM torneos;
+SELECT * FROM inscripciones;
+SELECT * FROM partidas;
 
 SELECT codigo, nombre, usuario, rol
 FROM usuarios

@@ -257,7 +257,7 @@ public class Registro extends javax.swing.JFrame {
             logger.log(java.util.logging.Level.SEVERE, null, ex);
         }
         //</editor-fold>
-        java.awt.EventQueue.invokeLater(() -> new Registro(new DatosSistema(), null).setVisible(true));
+        ProyectoAvance1.main(args);
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

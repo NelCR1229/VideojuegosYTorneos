@@ -50,10 +50,12 @@ public class Login extends javax.swing.JFrame {
         lblUsuario.setText("Usuario : ");
 
         txtUsuario.setBackground(new java.awt.Color(0, 153, 255));
-        txtUsuario.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
+        txtUsuario.setFont(new java.awt.Font("Verdana", 1, 18)); // NOI18N
+        txtUsuario.setForeground(new java.awt.Color(255, 255, 255));
 
         txtClave.setBackground(new java.awt.Color(0, 153, 255));
-        txtClave.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
+        txtClave.setFont(new java.awt.Font("Verdana", 1, 18)); // NOI18N
+        txtClave.setForeground(new java.awt.Color(255, 255, 255));
 
         btnIngresar.setBackground(new java.awt.Color(0, 153, 255));
         btnIngresar.setFont(new java.awt.Font("Stencil", 0, 30)); // NOI18N
@@ -201,7 +203,7 @@ public class Login extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new Login(new DatosSistema()).setVisible(true));
+        ProyectoAvance1.main(args);
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

@@ -3,7 +3,7 @@ package com.mycompany.proyectoavance1;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Types;
+
 
 public class Partida {
 
@@ -27,18 +27,15 @@ public class Partida {
             return "Partida registrada exitosamente.";
         }
         ConexionSQL conexionSQL = new ConexionSQL();
-        String sql = "INSERT INTO partidas (codigo, codigo_torneo, codigo_jugador1, codigo_jugador2, codigo_ganador) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO partidas "
+        + "(codigo, codigo_torneo, codigo_jugador1, codigo_jugador2) "
+        + "VALUES (?, ?, ?, ?)";
         try {
             PreparedStatement ps = conexionSQL.conectarSQL().prepareStatement(sql);
             ps.setString(1, this.codigo);
             ps.setString(2, this.torneo.getCodigo());
             ps.setString(3, this.jugador1.getCodigo());
             ps.setString(4, this.jugador2.getCodigo());
-            if (this.ganador != null) {
-                ps.setString(5, this.ganador.getCodigo());
-            } else {
-                ps.setNull(5, Types.VARCHAR);
-            }
             ps.executeUpdate();
             return "Partida registrada exitosamente.";
         } catch (SQLException ex) {
@@ -50,9 +47,11 @@ public class Partida {
             conexionSQL.desconectarSQL();
         }
     }
-    
-    
+     
     public String actualizarGanador() {
+        if (this.ganador == null) {
+            return "Debe seleccionar un ganador.";
+        }
         if (!ConexionSQL.USAR_BD) {
             return "Ganador registrado exitosamente.";
         }
@@ -60,11 +59,7 @@ public class Partida {
         String sql = "UPDATE partidas SET codigo_ganador = ? WHERE codigo = ?";
         try {
             PreparedStatement ps = conexionSQL.conectarSQL().prepareStatement(sql);
-            if (this.ganador != null) {
-                ps.setString(1, this.ganador.getCodigo());
-            } else {
-                ps.setNull(1, Types.VARCHAR);
-            }
+            ps.setString(1, this.ganador.getCodigo());
             ps.setString(2, this.codigo);
             ps.executeUpdate();
             return "Ganador registrado exitosamente.";
@@ -77,8 +72,7 @@ public class Partida {
             conexionSQL.desconectarSQL();
         }
     }
-    
-    
+        
     public static String cargarEn(DatosSistema datos) {
         if (!ConexionSQL.USAR_BD) {
             return "Partidas cargadas con éxito.";
@@ -99,8 +93,10 @@ public class Partida {
                 Usuario j1 = datos.buscarUsuarioPorCodigo(rs.getString("codigo_jugador1"));
                 Usuario j2 = datos.buscarUsuarioPorCodigo(rs.getString("codigo_jugador2"));
                 String codGanador = rs.getString("codigo_ganador");
-                Usuario gan = (codGanador != null) ? datos.buscarUsuarioPorCodigo(codGanador) : null;
-
+                Usuario gan = null;
+                if (codGanador != null) {
+                    gan = datos.buscarUsuarioPorCodigo(codGanador);
+                }
                 if (t != null && j1 != null && j2 != null) {
                     Partida p = new Partida(rs.getString("codigo"), t, j1, j2);
                     p.setGanador(gan);
