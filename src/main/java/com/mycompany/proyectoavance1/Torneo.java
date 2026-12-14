@@ -7,8 +7,9 @@ import java.sql.SQLException;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import java.io.Serializable;
 
-public class Torneo {
+public class Torneo implements Serializable {
 
     private String codigo;
     private String nombre;
@@ -56,7 +57,7 @@ public class Torneo {
 
             PreparedStatement ps = conexionSQL.conectarSQL().prepareStatement("SELECT * FROM torneos;");
             ResultSet rs = ps.executeQuery();
-
+            
             while (rs.next()) {
 
                 datos[0] = rs.getString("codigo");
@@ -92,7 +93,7 @@ public class Torneo {
         try {
             PreparedStatement ps = conexionSQL.conectarSQL().prepareStatement("SELECT * FROM torneos;");
             ResultSet rs = ps.executeQuery();
-
+            datos.getTorneos().clear();
             while (rs.next()) {
                 Videojuego videojuego = null;
                 for (Videojuego v : datos.getVideojuegos()) {
@@ -174,9 +175,12 @@ public class Torneo {
             ps.setInt(3, this.cupoMaximo);
             ps.setString(4, this.estado.toString());
             ps.setString(5, this.codigo);
-
-            ps.executeUpdate();
-            return "Torneo modificado con exito.";
+            int resultado = ps.executeUpdate();
+            if (resultado > 0) {
+                return "Torneo modificado con exito.";
+            } else {
+                return "No se pudo modificar el torneo.";
+            }
         } catch (SQLException ex) {
             System.out.println("Exception Editar: " + ex.getMessage());
             return "No se pudo modificar el torneo.";
@@ -198,11 +202,13 @@ public class Torneo {
 
         try {
             PreparedStatement ps = conexionSQL.conectarSQL().prepareStatement(sql);
-
             ps.setString(1, this.codigo);
-
-            ps.executeUpdate();
-            return "Torneo eliminado con exito.";
+            int resultado = ps.executeUpdate();
+            if (resultado > 0) {
+                return "Torneo eliminado con exito.";
+            } else {
+                return "No se encontro el torneo.";
+            }
         } catch (SQLException ex) {
             System.out.println("Exception Eliminar: " + ex.getMessage());
             return "No se pudo eliminar el torneo.";

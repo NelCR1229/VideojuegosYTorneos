@@ -3,6 +3,8 @@ package com.mycompany.proyectoavance1;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 
 public class GestionTorneos extends javax.swing.JFrame {
 
@@ -10,25 +12,34 @@ public class GestionTorneos extends javax.swing.JFrame {
     private javax.swing.JFrame ventanaAnterior;
     private Usuario usuario;
 
-    public GestionTorneos(DatosSistema datos, javax.swing.JFrame ventanaAnterior, Usuario usuario) {
+    public GestionTorneos(DatosSistema datos,javax.swing.JFrame ventanaAnterior, Usuario usuario) {
         this.datos = datos;
         this.ventanaAnterior = ventanaAnterior;
         this.usuario = usuario;
         initComponents();
         setLocationRelativeTo(null);
-        // Prepara un arreglo con los videojuegos de la coleccion.
-        Videojuego[] listaVideojuegos = new Videojuego[datos.getVideojuegos().size()];
+        boolean cargaCorrecta = true;
+        if (ConexionSQL.USAR_BD) {
+            try {
+                datos.cargarVideojuegosDesdeBD();
+                String mensaje = Torneo.cargarEn(datos);
+                if (!mensaje.equals("Torneos cargados con exito.")) {
+                    throw new Exception(mensaje);
+                }
+            } catch (Exception ex) {
+                cargaCorrecta = false;
+                JOptionPane.showMessageDialog(this,"No se pudieron cargar los datos de torneos.","Error de base de datos",JOptionPane.ERROR_MESSAGE);
+            }
+        }
+        Videojuego[] listaVideojuegos= new Videojuego[datos.getVideojuegos().size()];
         for (int i = 0; i < datos.getVideojuegos().size(); i++) {
             listaVideojuegos[i] = datos.getVideojuegos().get(i);
         }
         cmbVideojuego.setModel(new DefaultComboBoxModel<>(listaVideojuegos));
-        EstadoTorneo[] estados = {EstadoTorneo.Abierto, EstadoTorneo.EnCurso, EstadoTorneo.Finalizado};
+        EstadoTorneo[] estados = {EstadoTorneo.Abierto,EstadoTorneo.EnCurso,EstadoTorneo.Finalizado};
         cmbEstado.setModel(new DefaultComboBoxModel<>(estados));
         cargarTabla();
-        // Solo administrador y organizador pueden agregar torneos.
-        boolean puedeGestionar = usuario.getRol() == Rol.Administrador
-                || usuario.getRol() == Rol.Organizador;
-
+        boolean puedeGestionar = cargaCorrecta && (usuario.getRol() == Rol.Administrador || usuario.getRol() == Rol.Organizador);
         btnAgregar.setEnabled(puedeGestionar);
         btnEditar.setEnabled(puedeGestionar);
         btnEliminar.setEnabled(puedeGestionar);
@@ -119,6 +130,25 @@ public class GestionTorneos extends javax.swing.JFrame {
 
     // Cuantas personas estan inscritas en el torneo.
     private int contarInscritos(Torneo torneo) {
+        if (ConexionSQL.USAR_BD) {
+            ConexionSQL conexionSQL = new ConexionSQL();
+            try {
+                String sql = "SELECT COUNT(*) FROM inscripciones "+ "WHERE codigo_torneo = ?";
+                PreparedStatement ps = conexionSQL.conectarSQL().prepareStatement(sql);
+                ps.setString(1, torneo.getCodigo());
+                ResultSet rs = ps.executeQuery();
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            } catch (Exception ex) {
+                System.out.println("Error al contar inscritos: "+ ex.getMessage());
+                return -1;
+            } finally {
+                conexionSQL.desconectarSQL();
+            }
+            return -1;
+        }
+
         int total = 0;
         for (Inscripcion ins : datos.getInscripciones()) {
             if (ins.getTorneo().getCodigo().equals(torneo.getCodigo())) {
@@ -130,13 +160,31 @@ public class GestionTorneos extends javax.swing.JFrame {
 
     // Cuantas partidas tiene registradas el torneo.
     private int contarPartidas(Torneo torneo) {
+        if (ConexionSQL.USAR_BD) {
+            ConexionSQL conexionSQL = new ConexionSQL();
+            try {
+                String sql = "SELECT COUNT(*) FROM partidas "+ "WHERE codigo_torneo = ?";
+                PreparedStatement ps = conexionSQL.conectarSQL().prepareStatement(sql);
+                ps.setString(1, torneo.getCodigo());
+                ResultSet rs = ps.executeQuery();
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            } catch (Exception ex) {
+                System.out.println("Error al contar partidas: "+ ex.getMessage());
+                return -1;
+            } finally {
+                conexionSQL.desconectarSQL();
+            }
+            return -1;
+        }
         int total = 0;
         for (Partida partida : datos.getPartidas()) {
-            if (partida.getTorneo() != null
-                    && partida.getTorneo().getCodigo().equals(torneo.getCodigo())) {
+            if (partida.getTorneo() != null && partida.getTorneo().getCodigo().equals(torneo.getCodigo())) {
                 total++;
             }
         }
+
         return total;
     }
 
@@ -168,6 +216,9 @@ public class GestionTorneos extends javax.swing.JFrame {
             return "El cupo debe ser mayor que cero.";
         }
         int inscritos = contarInscritos(torneo);
+        if (inscritos == -1) {
+            return "No se pudo consultar la cantidad de inscritos.";
+        }
         if (cupo < inscritos) {
             return "El cupo no puede ser menor que la cantidad de inscritos (" + inscritos + ").";
         }
@@ -545,6 +596,10 @@ public class GestionTorneos extends javax.swing.JFrame {
         // Un torneo con inscripciones o partidas no se puede borrar.
         int inscritos = contarInscritos(torneo);
         int partidas = contarPartidas(torneo);
+        if (inscritos == -1 || partidas == -1) {
+            JOptionPane.showMessageDialog(this,"No se pudieron verificar las inscripciones y partidas.");
+            return;
+        }
         if (inscritos > 0 || partidas > 0) {
             JOptionPane.showMessageDialog(this, "No se puede eliminar el torneo porque tiene "
                     + inscritos + " inscripción(es) y " + partidas + " partida(s).");
@@ -574,7 +629,6 @@ public class GestionTorneos extends javax.swing.JFrame {
     private void CerrarVentana(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_CerrarVentana
     volverPrincipal();
     }//GEN-LAST:event_CerrarVentana
-
     private void tblTorneosMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblTorneosMousePressed
         cargarSeleccionado();
     }//GEN-LAST:event_tblTorneosMousePressed

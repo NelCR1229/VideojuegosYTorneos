@@ -6,8 +6,9 @@ import java.sql.SQLException;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import java.io.Serializable;
 
-public class Videojuego {
+public class Videojuego implements Serializable {
 
     private String codigo;
     private String nombre;
@@ -117,8 +118,12 @@ public class Videojuego {
             ps.setString(2, this.genero);
             ps.setString(3, this.plataforma);
             ps.setString(4, this.codigo);
-            ps.executeUpdate();
-            return "Videojuego modificado con exito.";
+            int resultado = ps.executeUpdate();
+            if (resultado > 0) {
+                return "Videojuego modificado con exito.";
+            } else {
+                return "No se pudo modificar el videojuego.";
+            }
         } catch (SQLException ex) {
             System.out.println("Error al editar videojuego: " + ex.getMessage());
             return "No se pudo modificar el videojuego.";
@@ -140,8 +145,12 @@ public class Videojuego {
         try {
             PreparedStatement ps = conexion.conectarSQL().prepareStatement(sql);
             ps.setString(1, this.codigo);
-            ps.executeUpdate();
-            return "Videojuego eliminado con exito.";
+            int resultado = ps.executeUpdate();
+            if (resultado > 0) {
+                return "Videojuego eliminado con exito.";
+            } else {
+                return "No se encontro el videojuego.";
+            }
         } catch (SQLException ex) {
             System.out.println("Error al eliminar videojuego: " + ex.getMessage());
             return "No se pudo eliminar el videojuego.";

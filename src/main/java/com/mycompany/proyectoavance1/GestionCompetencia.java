@@ -4,6 +4,7 @@ import javax.swing.JOptionPane;
 import java.util.ArrayList;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.DefaultComboBoxModel;
+import java.io.IOException;
 
 public class GestionCompetencia extends javax.swing.JFrame {
 
@@ -20,12 +21,19 @@ public class GestionCompetencia extends javax.swing.JFrame {
         this.datos = datos;
         this.principal = principal;
         this.usuario = usuario;
-
         setLocationRelativeTo(null);
-        cargarListasDesplegables();
-        actualizarJugadoresPorTorneo();
-        actualizarTabla();
-        aplicarPermisos();
+        if (cargarDatosServidor()) {
+            cargarListasDesplegables();
+            actualizarJugadoresPorTorneo();
+            actualizarTabla();
+            aplicarPermisos();
+        } else {
+            aplicarPermisos();
+            btnInscribir.setEnabled(false);
+            btnRegistrar.setEnabled(false);
+            btnGuardarGanador.setEnabled(false);
+
+        }
     }
 
     private void accionInscribir() {
@@ -38,20 +46,20 @@ public class GestionCompetencia extends javax.swing.JFrame {
         }
         JOptionPane.showMessageDialog(this, registrarInscripcion(torneoSel, usuarioSel));
     }
-
-    private boolean estaInscrito(Torneo torneo, Usuario jugador) {
-        if (torneo == null || jugador == null) {
-            return false;
-        }
-        for (Inscripcion ins : datos.getInscripciones()) {
-            if (ins.getTorneo().getCodigo().equals(torneo.getCodigo())
-                    && ins.getUsuario().getCodigo().equals(jugador.getCodigo())) {
-                return true;
-            }
+    
+    private boolean cargarDatosServidor() {
+        try {
+            Cliente cliente = new Cliente();
+            datos.actualizarDatos(cliente.cargarDatos());
+            return true;
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this,"No se pudo conectar con el servidor.","Error de conexion",JOptionPane.ERROR_MESSAGE);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this,"No se pudieron cargar los datos de competencia.","Error del sistema",JOptionPane.ERROR_MESSAGE);
         }
         return false;
     }
-
+    
     private void actualizarComboGanador() {
         Partida partidaSel = (Partida) cbPartidaGanador.getSelectedItem();
         if (partidaSel == null) {
@@ -67,35 +75,41 @@ public class GestionCompetencia extends javax.swing.JFrame {
 
     private void accionGuardarGanador() {
         if (usuario.getRol() != Rol.Administrador && usuario.getRol() != Rol.Organizador) {
-            JOptionPane.showMessageDialog(this, "Su rol no permite registrar ganadores.");
+            JOptionPane.showMessageDialog(this,"Su rol no permite registrar ganadores.");
             return;
         }
         Partida partidaSel = (Partida) cbPartidaGanador.getSelectedItem();
         Usuario ganadorSel = (Usuario) cbGanador.getSelectedItem();
-
         if (partidaSel == null || ganadorSel == null) {
-            JOptionPane.showMessageDialog(this, "Seleccione una partida y un ganador.");
+            JOptionPane.showMessageDialog(this,"Seleccione una partida y un ganador.");
             return;
         }
 
-        boolean valido = ganadorSel.getCodigo().equals(partidaSel.getJugador1().getCodigo())
-                || ganadorSel.getCodigo().equals(partidaSel.getJugador2().getCodigo());
-        if (!valido) {
-            JOptionPane.showMessageDialog(this, "El ganador debe ser Jugador 1 o Jugador 2 de la partida.");
-            return;
-        }
+        try {
+            Cliente cliente = new Cliente();
+            String respuesta = cliente.registrarGanador(partidaSel.getCodigo(),ganadorSel.getCodigo());
+            if (respuesta.equals("ERROR_SQL")) {
+                JOptionPane.showMessageDialog(this,"No se pudo registrar el ganador en la base de datos.","Error MySQL",JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            if (respuesta.equals("Ganador registrado exitosamente.")) {
+                if (cargarDatosServidor()) {
+                    cargarListasDesplegables();
+                    actualizarJugadoresPorTorneo();
+                    actualizarTabla();
+                    aplicarPermisos();
+                    JOptionPane.showMessageDialog(this,"Ganador guardado: " + ganadorSel.getNombre());
+                } else {
+                    JOptionPane.showMessageDialog(this,"El ganador fue guardado, pero no se pudieron actualizar los datos.");
+                }
 
-        Usuario anterior = partidaSel.getGanador();
-        partidaSel.setGanador(ganadorSel);
-        String respBD = partidaSel.actualizarGanador();
-        if (!respBD.equals("Ganador registrado exitosamente.")) {
-            partidaSel.setGanador(anterior);
-            JOptionPane.showMessageDialog(this, respBD, "Error MySQL", JOptionPane.ERROR_MESSAGE);
-            return;
+            } else {
+                JOptionPane.showMessageDialog(this,respuesta,"Error",JOptionPane.ERROR_MESSAGE);}
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this,"No se pudo conectar con el servidor.","Error de conexion",JOptionPane.ERROR_MESSAGE);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this,"Error al registrar el ganador.","Error del sistema",JOptionPane.ERROR_MESSAGE);
         }
-
-        actualizarTabla();
-        JOptionPane.showMessageDialog(this, "Ganador guardado: " + ganadorSel.getNombre());
     }
 
     private void cargarListasDesplegables() {
@@ -147,51 +161,29 @@ public class GestionCompetencia extends javax.swing.JFrame {
         if (torneoSeleccionado == null || usuarioSeleccionado == null) {
             return "Debe seleccionar un torneo y un usuario válidos.";
         }
-
-        if (!torneoSeleccionado.getEstado().toString().equalsIgnoreCase("Abierto")) {
-            return "El torneo no está abierto para inscripciones.";
-        }
-
-        int inscritosActuales = 0;
-        if (datos.getInscripciones() != null) {
-            for (Inscripcion ins : datos.getInscripciones()) {
-                if (ins.getTorneo().getCodigo().equals(torneoSeleccionado.getCodigo())) {
-                    inscritosActuales++;
-
-                    if (ins.getUsuario().getCodigo().equals(usuarioSeleccionado.getCodigo())) {
-                        return "El usuario ya se encuentra inscrito en este torneo.";
-                    }
+        try {
+            Cliente cliente = new Cliente();
+            String respuesta = cliente.registrarInscripcion(torneoSeleccionado.getCodigo(),usuarioSeleccionado.getCodigo());
+            if (respuesta.equals("ERROR_SQL")) {
+                return "No se pudo procesar la inscripcion en la base de datos.";
+            }
+            if (respuesta.equals("Inscripción registrada con éxito.")) {
+                if (cargarDatosServidor()) {
+                    cargarListasDesplegables();
+                    actualizarJugadoresPorTorneo();
+                    actualizarTabla();
+                    aplicarPermisos();
+                } else {
+                    return "Inscripcion guardada, pero no se pudieron actualizar los datos.";
                 }
             }
-        }
 
-        if (inscritosActuales >= torneoSeleccionado.getCupoMaximo()) {
-            return "Error: El torneo ha alcanzado su límite de cupo lleno. No se modificó el cupo.";
+            return respuesta;
+        } catch (IOException ex) {
+            return "No se pudo conectar con el servidor.";
+        } catch (Exception ex) {
+            return "Error al procesar la inscripcion.";
         }
-        int numeroInscripcion = datos.getInscripciones().size() + 1;
-        String codigoInscripcion = "INS-" + numeroInscripcion;
-        boolean codigoRepetido = true;
-        while (codigoRepetido) {
-            codigoRepetido = false;
-            for (Inscripcion inscripcion : datos.getInscripciones()) {
-                if (inscripcion.getCodigo().equals(codigoInscripcion)) {
-                    codigoRepetido = true;
-                }
-            }
-            if (codigoRepetido) {
-                numeroInscripcion++;
-                codigoInscripcion = "INS-" + numeroInscripcion;
-            }
-        }
-        Inscripcion nuevaInscripcion = new Inscripcion(codigoInscripcion, usuarioSeleccionado, torneoSeleccionado);
-        String mensaje = nuevaInscripcion.agregar();
-        if (!mensaje.equals("Inscripción registrada con éxito.")) {
-            return mensaje;
-        }
-        // Agrega a memoria solamente después de guardar correctamente.
-        datos.getInscripciones().add(nuevaInscripcion);
-        actualizarJugadoresPorTorneo();
-        return mensaje;
     }
 
     private void actualizarTabla() {
@@ -540,46 +532,44 @@ public class GestionCompetencia extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnRegistrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegistrarActionPerformed
-        if (usuario.getRol() != Rol.Administrador
-                && usuario.getRol() != Rol.Organizador) {
-            JOptionPane.showMessageDialog(this, "Su rol solo permite consultar sus partidas.");
+         if (usuario.getRol() != Rol.Administrador && usuario.getRol() != Rol.Organizador) {
+            JOptionPane.showMessageDialog(this,"Su rol solo permite consultar sus partidas.");
             return;
         }
         String codigoPartida = txtCodigoPartida.getText().trim();
         Torneo torneoSel = (Torneo) cbTorneo.getSelectedItem();
         Usuario j1Sel = (Usuario) cbJugador1.getSelectedItem();
         Usuario j2Sel = (Usuario) cbJugador2.getSelectedItem();
-        if (codigoPartida.equals("") || torneoSel == null || j1Sel == null || j2Sel == null) {
-
-            JOptionPane.showMessageDialog(this, "Debe completar todos los campos y seleccionar un torneo y dos jugadores.", "Error", JOptionPane.ERROR_MESSAGE);
+        if (codigoPartida.equals("") || torneoSel == null|| j1Sel == null || j2Sel == null) {
+            JOptionPane.showMessageDialog(this,"Debe completar todos los campos y seleccionar un torneo y dos jugadores.","Error",JOptionPane.ERROR_MESSAGE);
             return;
         }
-        // Evita registrar dos partidas con el mismo codigo.
-        for (Partida partida : datos.getPartidas()) {
-            if (partida.getCodigo().equalsIgnoreCase(codigoPartida)) {
-                JOptionPane.showMessageDialog(this, "Ya existe una partida con ese codigo.");
+        try {
+            Cliente cliente = new Cliente();
+            String mensaje = cliente.registrarPartida(codigoPartida,torneoSel.getCodigo(),j1Sel.getCodigo(),j2Sel.getCodigo());
+            if (mensaje.equals("ERROR_SQL")) {
+                JOptionPane.showMessageDialog(this,"No se pudo registrar la partida en la base de datos.","Error MySQL",JOptionPane.ERROR_MESSAGE);
                 return;
             }
-        }
-        if (j1Sel.equals(j2Sel)) {
-            JOptionPane.showMessageDialog(this, "Un jugador no puede enfrentarse a sí mismo.", "Validación", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        if (!estaInscrito(torneoSel, j1Sel)|| !estaInscrito(torneoSel, j2Sel)) {
-            JOptionPane.showMessageDialog(this,"Los dos jugadores deben estar inscritos en el torneo.");
-            return;
-        }
-        Partida nuevaPartida = new Partida(codigoPartida, torneoSel, j1Sel, j2Sel);
-        String mensaje = nuevaPartida.agregar();
-        if (!mensaje.equals("Partida registrada exitosamente.")) {
+            if (mensaje.equals("Partida registrada exitosamente.")) {
+                txtCodigoPartida.setText("");
+                if (cargarDatosServidor()) {
+                    cargarListasDesplegables();
+                    actualizarJugadoresPorTorneo();
+                    actualizarTabla();
+                    aplicarPermisos();
+                } else {
+                    JOptionPane.showMessageDialog(this,"La partida fue guardada, pero no se pudieron actualizar los datos.");
+                    return;
+                }
+            }
+
             JOptionPane.showMessageDialog(this, mensaje);
-            return;
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this,"No se pudo conectar con el servidor.","Error de conexion",JOptionPane.ERROR_MESSAGE);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this,"Error al registrar la partida.","Error del sistema",JOptionPane.ERROR_MESSAGE);
         }
-        // Actualiza memoria solamente después de guardar correctamente.
-        datos.getPartidas().add(nuevaPartida);
-        actualizarTabla();
-        JOptionPane.showMessageDialog(this, mensaje);
-        txtCodigoPartida.setText("");
     }//GEN-LAST:event_btnRegistrarActionPerformed
     private void btnRegresarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegresarActionPerformed
         volverPrincipal();

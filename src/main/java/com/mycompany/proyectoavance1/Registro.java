@@ -212,29 +212,23 @@ public class Registro extends javax.swing.JFrame {
         String nombre = txtNombre.getText().trim();
         String nombreUsuario = txtUsuario.getText().trim();
         String clave = new String(txtClave.getPassword());
-
-        // No intenta registrar si falta algun dato.
-        if (codigo.equals("") || nombre.equals("") || nombreUsuario.equals("") || clave.trim().equals("")) {
-            JOptionPane.showMessageDialog(this, "Debe completar todos los campos.", "Datos incompletos", JOptionPane.WARNING_MESSAGE);
+        if (codigo.equals("") || nombre.equals("")|| nombreUsuario.equals("") || clave.trim().equals("")) {
+            JOptionPane.showMessageDialog(this,"Debe completar todos los campos.","Datos incompletos",JOptionPane.WARNING_MESSAGE);
             return;
         }
-        try {
-            boolean registrado = datos.registrarUsuario(
-                    codigo, nombre, nombreUsuario, clave
-            );
-            if (registrado) {
-                JOptionPane.showMessageDialog(this,"Usuario registrado correctamente.");
-                limpiar();
-            } else {
-                JOptionPane.showMessageDialog(this,"El codigo o el nombre de usuario ya existe.","Registro rechazado",JOptionPane.ERROR_MESSAGE);
-            }
-        } catch (Exception ex) {
-            System.out.println("Error al registrar: " + ex.getMessage());
+        Usuario nuevoUsuario = new Usuario(codigo,nombre,nombreUsuario,clave,Rol.Participante);
+        Cliente cliente = new Cliente();
+        String respuesta = cliente.registrarUsuario(nuevoUsuario);
+        if (respuesta.equals("OK_REGISTRADO")) {
+            JOptionPane.showMessageDialog(this,"Usuario registrado correctamente.");
+            limpiar();
 
-            JOptionPane.showMessageDialog(this,
-                    "No se pudo guardar el usuario en MySQL.",
-                    "Error de registro",
-                    JOptionPane.ERROR_MESSAGE);
+        } else if (respuesta.equals("ERROR_DUPLICADO")) {
+            JOptionPane.showMessageDialog(this,"El codigo o el nombre de usuario ya existe.","Registro rechazado",JOptionPane.ERROR_MESSAGE);
+        } else if (respuesta.equals("ERROR_CONEXION")) {
+            JOptionPane.showMessageDialog(this,"No se pudo conectar con el servidor.","Error de conexion",JOptionPane.ERROR_MESSAGE);
+        } else {
+            JOptionPane.showMessageDialog(this,"No se pudo registrar el usuario.","Error de registro",JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnRegistrarActionPerformed
 

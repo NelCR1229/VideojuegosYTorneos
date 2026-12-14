@@ -3,9 +3,9 @@ package com.mycompany.proyectoavance1;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.io.Serializable;
 
-
-public class Partida {
+public class Partida implements Serializable {
 
     private String codigo;
     private Torneo torneo;
@@ -61,10 +61,14 @@ public class Partida {
             PreparedStatement ps = conexionSQL.conectarSQL().prepareStatement(sql);
             ps.setString(1, this.ganador.getCodigo());
             ps.setString(2, this.codigo);
-            ps.executeUpdate();
-            return "Ganador registrado exitosamente.";
+            int resultado = ps.executeUpdate();
+            if (resultado > 0) {
+                return "Ganador registrado exitosamente.";
+            } else {
+                return "No se pudo actualizar la partida.";
+            }
         } catch (SQLException ex) {
-            System.out.println("Exception Actualizar Ganador: " + ex.getMessage());
+            System.out.println("Exception Actualizar Ganador: "+ ex.getMessage());
             return "No se pudo actualizar el ganador en MySQL.";
         } catch (Exception ex) {
             return "No se puede establecer conexión con la base de datos.";

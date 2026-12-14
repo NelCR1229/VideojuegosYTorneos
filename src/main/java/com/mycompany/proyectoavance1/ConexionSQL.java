@@ -6,9 +6,8 @@ import java.sql.SQLException;
 
 public class ConexionSQL {
 
-    // false = el programa trabaja solo en memoria (sin MySQL).
-    // Cambiar a true cuando la base de datos ya este creada.
-    public static boolean USAR_BD = false;
+// Activa la persistencia de datos mediante MySQL.
+    public static boolean USAR_BD = true;
 
     private String url;
     private String db;
@@ -19,7 +18,7 @@ public class ConexionSQL {
 
     public ConexionSQL() {
         this.url = "jdbc:mysql://localhost:3306/";
-        this.db = "VideojuegosTorneosDB";
+        this.db = "VideojuegosTorneosDB_Final";
         this.user = "root";
         this.password = ""; // poner la clave del MySQL de cada compu
         this.driver = "com.mysql.cj.jdbc.Driver";

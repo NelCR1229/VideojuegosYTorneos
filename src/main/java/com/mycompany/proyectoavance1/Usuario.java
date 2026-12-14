@@ -1,8 +1,9 @@
 package com.mycompany.proyectoavance1;
+import java.io.Serializable;
 /*
  * Guarda su identificación, sus datos de acceso y su rol.
  */
-public class Usuario {
+public class Usuario implements Serializable {
 
     private String codigo;
     private String nombre;

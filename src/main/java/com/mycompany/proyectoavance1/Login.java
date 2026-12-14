@@ -1,5 +1,5 @@
 package com.mycompany.proyectoavance1;
-
+import java.io.IOException;
 import javax.swing.JOptionPane;
 
 public class Login extends javax.swing.JFrame {
@@ -33,7 +33,7 @@ public class Login extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        jPanel1.setBackground(new java.awt.Color(51, 51, 255));
+        jPanel1.setBackground(new java.awt.Color(51, 0, 157));
         jPanel1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(102, 255, 255), 3));
 
         lblTitulo.setFont(new java.awt.Font("Stencil", 0, 36)); // NOI18N
@@ -49,21 +49,21 @@ public class Login extends javax.swing.JFrame {
         lblUsuario.setForeground(new java.awt.Color(255, 255, 255));
         lblUsuario.setText("Usuario : ");
 
-        txtUsuario.setBackground(new java.awt.Color(0, 153, 255));
+        txtUsuario.setBackground(new java.awt.Color(0, 132, 203));
         txtUsuario.setFont(new java.awt.Font("Verdana", 1, 18)); // NOI18N
         txtUsuario.setForeground(new java.awt.Color(255, 255, 255));
 
-        txtClave.setBackground(new java.awt.Color(0, 153, 255));
+        txtClave.setBackground(new java.awt.Color(0, 132, 203));
         txtClave.setFont(new java.awt.Font("Verdana", 1, 18)); // NOI18N
         txtClave.setForeground(new java.awt.Color(255, 255, 255));
 
-        btnIngresar.setBackground(new java.awt.Color(0, 153, 255));
+        btnIngresar.setBackground(new java.awt.Color(0, 132, 203));
         btnIngresar.setFont(new java.awt.Font("Stencil", 0, 30)); // NOI18N
         btnIngresar.setForeground(new java.awt.Color(255, 255, 255));
         btnIngresar.setText("Iniciar sesión");
         btnIngresar.addActionListener(this::btnIngresarActionPerformed);
 
-        btnRegistro.setBackground(new java.awt.Color(0, 153, 255));
+        btnRegistro.setBackground(new java.awt.Color(0, 132, 203));
         btnRegistro.setFont(new java.awt.Font("Stencil", 0, 30)); // NOI18N
         btnRegistro.setForeground(new java.awt.Color(255, 255, 255));
         btnRegistro.setText("Registrarse");
@@ -145,33 +145,39 @@ public class Login extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnIngresarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnIngresarActionPerformed
-        String nombreUsuario = txtUsuario.getText();
+          String nombreUsuario = txtUsuario.getText();
         String clave = new String(txtClave.getPassword());
-
-    // Comprueba los campos antes de buscar al usuario.
         if (nombreUsuario.equals("") || clave.equals("")) {
-            JOptionPane.showMessageDialog(this,
-                    "Debe ingresar el usuario y la clave.",
-                    "Datos incompletos",
-                    JOptionPane.WARNING_MESSAGE);
-
+            JOptionPane.showMessageDialog(this,"Debe ingresar el usuario y la clave.","Datos incompletos",JOptionPane.WARNING_MESSAGE);
             return;
         }
-
-        Usuario usuario = datos.iniciarSesion(nombreUsuario, clave);
-
-        if (usuario != null) {
-            // Comparte los datos, el usuario autenticado y este Login.
-            Principal principal = new Principal(datos, usuario, this);
-            principal.setVisible(true);
-
-            txtClave.setText("");
-            this.setVisible(false);
-        } else {
-            JOptionPane.showMessageDialog(this,
-                    "Usuario o clave incorrectos.",
-                    "Acceso rechazado",
-                    JOptionPane.ERROR_MESSAGE);
+        try {
+            Cliente cliente = new Cliente();
+            Usuario usuario = cliente.iniciarSesion(nombreUsuario, clave);
+            if (usuario != null) {
+                try {
+                    datos.actualizarDatos(cliente.cargarDatos());
+                } catch (Exception ex) {
+                    cliente.cerrarSesion();
+                    throw ex;
+                }
+                Principal principal = new Principal(datos, usuario, this);
+                principal.setVisible(true);
+                txtClave.setText("");
+                this.setVisible(false);
+            } else {
+                JOptionPane.showMessageDialog(this,"Usuario o clave incorrectos.","Acceso rechazado",JOptionPane.ERROR_MESSAGE);
+            }
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this,"No se pudo conectar con el servidor.","Error de conexion",JOptionPane.ERROR_MESSAGE);
+        } catch (ClassNotFoundException ex) {
+            JOptionPane.showMessageDialog(this,"Error al recibir los datos del servidor.","Error de comunicacion",JOptionPane.ERROR_MESSAGE);
+        } catch (Exception ex) {
+            if ("ERROR_SQL".equals(ex.getMessage())) {
+                JOptionPane.showMessageDialog(this,"No se pudo consultar la base de datos.","Error de base de datos",JOptionPane.ERROR_MESSAGE);
+            } else {
+                JOptionPane.showMessageDialog(this,"Error al procesar la solicitud.","Error del sistema",JOptionPane.ERROR_MESSAGE);
+            }
         }
     }//GEN-LAST:event_btnIngresarActionPerformed
 

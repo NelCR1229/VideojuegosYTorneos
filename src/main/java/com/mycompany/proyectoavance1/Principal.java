@@ -62,7 +62,7 @@ public class Principal extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        jPanel1.setBackground(new java.awt.Color(0, 153, 102));
+        jPanel1.setBackground(new java.awt.Color(18, 145, 58));
         jPanel1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 255), 6));
 
         lblTitulo.setFont(new java.awt.Font("Stencil", 0, 36)); // NOI18N
@@ -80,19 +80,19 @@ public class Principal extends javax.swing.JFrame {
         lblUsuario.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblUsuario.setText("Usuario:");
 
-        btnTorneos.setBackground(new java.awt.Color(51, 204, 0));
+        btnTorneos.setBackground(new java.awt.Color(0, 199, 46));
         btnTorneos.setFont(new java.awt.Font("Stencil", 0, 22)); // NOI18N
         btnTorneos.setForeground(new java.awt.Color(0, 0, 204));
         btnTorneos.setText("torneos");
         btnTorneos.addActionListener(this::btnTorneosActionPerformed);
 
-        btnCompetencia.setBackground(new java.awt.Color(51, 204, 0));
+        btnCompetencia.setBackground(new java.awt.Color(0, 199, 46));
         btnCompetencia.setFont(new java.awt.Font("Stencil", 0, 22)); // NOI18N
         btnCompetencia.setForeground(new java.awt.Color(0, 0, 204));
         btnCompetencia.setText("Competencia");
         btnCompetencia.addActionListener(this::btnCompetenciaActionPerformed);
 
-        btnVideojuegos.setBackground(new java.awt.Color(51, 204, 0));
+        btnVideojuegos.setBackground(new java.awt.Color(0, 199, 46));
         btnVideojuegos.setFont(new java.awt.Font("Stencil", 0, 22)); // NOI18N
         btnVideojuegos.setForeground(new java.awt.Color(0, 0, 204));
         btnVideojuegos.setText("Videojuego");
@@ -176,8 +176,9 @@ public class Principal extends javax.swing.JFrame {
 // TODO add your handling code here:
     }//GEN-LAST:event_btnTorneosActionPerformed
     private void btnCerrarSesionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCerrarSesionActionPerformed
+        Cliente cliente = new Cliente();
+        cliente.cerrarSesion();
         cerrarSesion();
-        // TODO add your handling code here:
     }//GEN-LAST:event_btnCerrarSesionActionPerformed
     private void btnCompetenciaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCompetenciaActionPerformed
         GestionCompetencia ventana = new GestionCompetencia(datos, this, usuario);

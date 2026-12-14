@@ -70,7 +70,12 @@ public class GestionVideojuegos extends javax.swing.JFrame {
     }
     private void cargarTabla() {
         if (ConexionSQL.USAR_BD) {
-            tbVideojuegos.setModel(Videojuego.consultar(this));
+            try {
+                datos.cargarVideojuegosDesdeBD();
+                tbVideojuegos.setModel(Videojuego.consultar(this));
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this,"No se pudieron cargar los videojuegos.","Error de base de datos",JOptionPane.ERROR_MESSAGE);
+            }
         } else {
             DefaultTableModel modelo = new DefaultTableModel() {
                 @Override
@@ -82,7 +87,6 @@ public class GestionVideojuegos extends javax.swing.JFrame {
             modelo.addColumn("NOMBRE");
             modelo.addColumn("GENERO");
             modelo.addColumn("PLATAFORMA");
-
             for (Videojuego videojuego : datos.getVideojuegos()) {
                 modelo.addRow(new Object[]{
                     videojuego.getCodigo(),
@@ -91,7 +95,6 @@ public class GestionVideojuegos extends javax.swing.JFrame {
                     videojuego.getPlataforma()
                 });
             }
-
             tbVideojuegos.setModel(modelo);
         }
     }

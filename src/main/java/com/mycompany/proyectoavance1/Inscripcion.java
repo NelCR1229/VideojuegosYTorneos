@@ -3,8 +3,9 @@ package com.mycompany.proyectoavance1;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.io.Serializable;
 
-public class Inscripcion {
+public class Inscripcion implements Serializable {
 
     private String codigo;
     private Usuario usuario;
