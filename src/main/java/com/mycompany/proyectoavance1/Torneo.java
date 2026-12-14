@@ -164,7 +164,8 @@ public class Torneo implements Serializable {
                      codigo_videojuego = ?,
                      cupo_maximo = ?,
                      estado = ?
-                     WHERE codigo = ?;
+                     WHERE codigo = ?
+                     AND (SELECT COUNT(*) FROM inscripciones WHERE codigo_torneo = ?) <= ?;
                      """;
 
         try {
@@ -175,11 +176,13 @@ public class Torneo implements Serializable {
             ps.setInt(3, this.cupoMaximo);
             ps.setString(4, this.estado.toString());
             ps.setString(5, this.codigo);
+            ps.setString(6, this.codigo);
+            ps.setInt(7, this.cupoMaximo);
             int resultado = ps.executeUpdate();
             if (resultado > 0) {
                 return "Torneo modificado con exito.";
             } else {
-                return "No se pudo modificar el torneo.";
+                return "No se pudo modificar el torneo. Revise que el cupo no sea menor que los inscritos.";
             }
         } catch (SQLException ex) {
             System.out.println("Exception Editar: " + ex.getMessage());

@@ -24,13 +24,22 @@ public class Inscripcion implements Serializable {
         }
         
         ConexionSQL conexionSQL = new ConexionSQL();
-        String sql = "INSERT INTO inscripciones (codigo, codigo_usuario, codigo_torneo) VALUES (?, ?, ?)";
+        // Se inserta solo si el torneo sigue abierto y con cupo en MySQL
+        // (evita pasar el cupo si alguien lo cambia al mismo tiempo).
+        String sql = "INSERT INTO inscripciones (codigo, codigo_usuario, codigo_torneo) "
+                + "SELECT ?, ?, codigo FROM torneos "
+                + "WHERE codigo = ? AND estado = 'Abierto' "
+                + "AND cupo_maximo > (SELECT COUNT(*) FROM inscripciones WHERE codigo_torneo = ?)";
         try {
             PreparedStatement ps = conexionSQL.conectarSQL().prepareStatement(sql);
             ps.setString(1, this.codigo);
             ps.setString(2, this.usuario.getCodigo());
             ps.setString(3, this.torneo.getCodigo());
-            ps.executeUpdate();
+            ps.setString(4, this.torneo.getCodigo());
+            int resultado = ps.executeUpdate();
+            if (resultado == 0) {
+                return "Error: El torneo ha alcanzado su límite de cupo lleno.";
+            }
             return "Inscripción registrada con éxito.";
         } catch (SQLException ex) {
             System.out.println("Exception Agregar Inscripcion:" + ex.getMessage());

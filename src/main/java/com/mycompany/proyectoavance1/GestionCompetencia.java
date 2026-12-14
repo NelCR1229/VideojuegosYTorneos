@@ -113,11 +113,21 @@ public class GestionCompetencia extends javax.swing.JFrame {
     }
 
     private void cargarListasDesplegables() {
+        String torneoAnterior = null;
+        if (cbTorneo.getSelectedItem() != null) {
+            torneoAnterior = ((Torneo) cbTorneo.getSelectedItem()).getCodigo();
+        }
         Torneo[] listaTorneos = new Torneo[datos.getTorneos().size()];
         for (int i = 0; i < datos.getTorneos().size(); i++) {
             listaTorneos[i] = datos.getTorneos().get(i);
         }
         cbTorneo.setModel(new DefaultComboBoxModel<>(listaTorneos));
+        for (int i = 0; i < listaTorneos.length; i++) {
+            if (listaTorneos[i].getCodigo().equals(torneoAnterior)) {
+                cbTorneo.setSelectedIndex(i);
+                break;
+            }
+        }
         int cantidad = 0;
         for (Usuario participante : datos.getUsuarios()) {
             if (participante.getRol() == Rol.Participante) {
@@ -261,7 +271,12 @@ public class GestionCompetencia extends javax.swing.JFrame {
         cbJugador2.setEnabled(puedeGestionar);
         cbUsuarioInscribir.setEnabled(puedeGestionar);
         if (usuario.getRol() == Rol.Participante) {
-            cbUsuarioInscribir.setSelectedItem(usuario);
+            for (int i = 0; i < cbUsuarioInscribir.getItemCount(); i++) {
+                if (cbUsuarioInscribir.getItemAt(i).getCodigo().equals(usuario.getCodigo())) {
+                    cbUsuarioInscribir.setSelectedIndex(i);
+                    break;
+                }
+            }
         }
 
         cbPartidaGanador.setEnabled(puedeGestionar);
